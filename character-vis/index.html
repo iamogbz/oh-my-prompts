@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Character Image Prompt Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101211;
+        --panel: #191e1b;
+        --panel2: #202722;
+        --line: #354139;
+        --text: #edf2eb;
+        --muted: #aab6aa;
+        --accent: #b9e28b;
+        --accent2: #e5c28a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at top, #202a22 0, #101211 55%);
+        color: var(--text);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      main {
+        max-width: 1180px;
+        margin: auto;
+        padding: 28px 18px 60px;
+      }
+      header {
+        margin-bottom: 22px;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.05;
+        margin: 0 0 10px;
+        letter-spacing: -0.04em;
+      }
+      header p {
+        color: var(--muted);
+        max-width: 760px;
+        margin: 0;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 22px 0;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--panel2);
+        color: var(--text);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font: 600 14px system-ui;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      button.primary {
+        background: var(--accent);
+        color: #172015;
+        border-color: var(--accent);
+      }
+      button.subtle {
+        background: transparent;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .sections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      section,
+      .output {
+        background: linear-gradient(145deg, #1b211d, #151a17);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 15px;
+      }
+      section h2 {
+        font-size: 15px;
+        margin: 0 0 11px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      section h2 span {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 6px;
+        align-items: end;
+        margin: 9px 0;
+      }
+      label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      select,
+      input {
+        width: 100%;
+        background: #101511;
+        color: var(--text);
+        border: 1px solid #3a473d;
+        border-radius: 8px;
+        padding: 9px;
+        font: 13px system-ui;
+        min-width: 0;
+        height: 40px;
+      }
+      select:focus,
+      input:focus,
+      textarea:focus {
+        outline: 2px solid #9acb70;
+        outline-offset: 1px;
+      }
+      .field button {
+        padding: 8px 9px;
+        font-size: 12px;
+        min-width: 34px;
+        height: 40px;
+      }
+      .lock-control {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        color: var(--text);
+        cursor: pointer;
+        font: 600 12px system-ui;
+      }
+      .lock-control input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .lock-control span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 40px;
+        padding: 8px 9px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel2);
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .section-lock span {
+        height: auto;
+        padding: 7px 10px;
+      }
+      .lock-control input:checked + span {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #263329;
+      }
+      .lock-control:focus-within span {
+        outline: 2px solid #9acb70;
+        outline-offset: 2px;
+      }
+      .lock-control:hover span {
+        border-color: var(--accent);
+      }
+      .lock-control input:disabled + span {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .field button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .output {
+        position: sticky;
+        top: 12px;
+      }
+      .output h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 290px;
+        resize: vertical;
+        background: #0e130f;
+        color: #eaf0e7;
+        border: 1px solid #3a473d;
+        border-radius: 10px;
+        padding: 13px;
+        font: 14px/1.65 system-ui;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .output-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .checkrow {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 10px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .checkrow input {
+        width: auto;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 18px;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .output {
+          position: static;
+        }
+        .sections {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .sections {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 22px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Character Image Prompt Lab</h1>
+        <p>
+          Build image-generation prompts by controlling visible design
+          dimensions independently. Randomize one feature at a time, lock
+          individual features or whole sections, or roll the complete visual
+          design. Preserve the full spectrum from familiar everyday looks
+          through individual variation and distinctive stylization to bold
+          exaggeration, without making any one end of the spectrum the default.
+        </p>
+      </header>
+      <div class="toolbar">
+        <button class="primary" id="randomAll">✦ Randomize everything</button>
+        <button id="randomCore">Randomize character design</button>
+        <button id="reset">Reset selections</button>
+        <button class="subtle" id="clear">Clear prompt</button>
+      </div>
+      <div class="layout">
+        <div class="sections" id="sections"></div>
+        <aside class="output">
+          <h2>Generated prompt</h2>
+          <p class="small">
+            The image prompt updates as you change selections. Choose “Any /
+            random” to leave a visual dimension open until you roll it.
+          </p>
+          <textarea
+            id="prompt"
+            spellcheck="false"
+            placeholder="Your character prompt will appear here…"
+          ></textarea>
+          <div class="output-actions">
+            <button class="primary" id="copy">Copy prompt</button>
+          </div>
+          <label class="checkrow"
+            ><input type="checkbox" id="includeNegative" checked /> Include
+            anti-generic direction</label
+          >
+          <label class="checkrow"
+            ><input type="checkbox" id="includeCamera" checked /> Include
+            presentation / framing</label
+          >
+          <p class="small" id="status" aria-live="polite">Ready to create.</p>
+        </aside>
+      </div>
+      <footer>
+        Tip: Lock individual visual attributes or entire sections to preserve
+        them while randomizing the rest. Each randomized attribute has an equal
+        chance of being everyday, distinctive or expressive, preserving the
+        complete range from familiar to highly stylized appearances.
+      </footer>
+    </main>
+    <script src="https://cdn.jsdelivr.net/gh/iamogbz/oh-my-wcs@main/components/persistent-inputs.js"></script>
+    <persistent-inputs></persistent-inputs>
+    <script>
+      const data = [
+        {
+          title: "Art direction",
+          items: [
+            [
+              "Art style",
+              "Cubist illustration",
+              "Bauhaus geometric design",
+              "Constructivist graphic art",
+              "Surrealist character design",
+              "Expressionist illustration",
+              "Art Nouveau ornament",
+              "Ukiyo-e inspired printmaking",
+              "Medieval marginalia illustration",
+              "Pop-art screen print",
+              "Ligne claire comic art",
+              "Underground grotesque comics",
+              "Retro-futurist concept art",
+              "Folk-art illustration",
+              "Psychedelic poster art",
+              "Brutalist graphic design",
+              "Whimsical storybook illustration",
+              "Pulp adventure comic illustration",
+              "Minimalist editorial illustration",
+            ],
+            [
+              "Rendering medium",
+              "Bold ink with dry-brush texture",
+              "Layered cut-paper collage",
+              "Sculpted matte clay",
+              "Low-poly 3D with visible facets",
+              "Watercolour washes and bleeding edges",
+              "Woodcut / linocut carving",
+              "Stained-glass colour segmentation",
+              "Risograph print with misregistration",
+              "Opaque gouache and rough edges",
+              "Scratchboard black-and-white",
+              "Embroidery and textile appliqué",
+              "Glossy cel-shaded digital paint",
+              "Pastel and charcoal",
+              "Hand-painted ceramic glaze",
+              "Rough pencil construction lines",
+            ],
+            [
+              "Line language",
+              "Thick irregular contour lines",
+              "Thin precise architectural lines",
+              "Broken sketchy contours",
+              "No outlines; shapes defined by colour",
+              "Heavy variable brush contours",
+              "Double-line engraving marks",
+              "Decorative flowing curves",
+              "Sharp zigzag contours",
+            ],
+            [
+              "Colour palette",
+              "Restricted primary colours",
+              "Earthy ochre, rust, moss and cream",
+              "Acid neon against deep black",
+              "Muted dusty pastels",
+              "Monochrome with one vivid accent",
+              "Clashing complementary colours",
+              "Jewel tones with dark outlines",
+              "Warm sepia and faded ink",
+              "Cool mineral blues and greens",
+              "High-contrast black, white and red",
+            ],
+          ],
+        },
+        {
+          title: "Head & silhouette",
+          items: [
+            [
+              "Head silhouette",
+              "Tall narrow egg-shaped skull",
+              "Broad rectangular skull",
+              "Inverted-triangle head",
+              "Pear-shaped head with heavy lower face",
+              "Perfectly round head",
+              "Long wedge-shaped head",
+              "Bulbous cranium with tiny jaw",
+              "Flat-topped, wide skull",
+              "Asymmetrical lopsided skull",
+              "Diamond-shaped head",
+              "Small head with oversized jaw",
+              "Massive forehead tapering to a pinched chin",
+            ],
+            [
+              "Jaw & chin",
+              "Oversized jutting square jaw",
+              "Tiny pointed chin",
+              "Receding lower jaw",
+              "Wide shovel-shaped jaw",
+              "Long narrow chin",
+              "Soft sagging jawline",
+              "One-sided crooked jaw",
+              "Almost no visible chin",
+              "Double chin with heavy folds",
+              "Sharp angular jaw corners",
+            ],
+            [
+              "Forehead & brow",
+              "Towering domed forehead",
+              "Low compressed forehead",
+              "Heavy shelf-like brow ridge",
+              "Sloping forehead",
+              "Wrinkled deeply furrowed brow",
+              "One raised uneven brow",
+              "Smooth uninterrupted forehead",
+              "Pronounced temples and ridges",
+            ],
+            [
+              "Facial proportions",
+              "Features crowded into lower third",
+              "Eyes and mouth unusually far apart",
+              "Compressed middle face",
+              "Long stretched mid-face",
+              "Tiny features on a huge face",
+              "Oversized central features",
+              "Strong deliberate left-right asymmetry",
+              "Features arranged in an off-centre spiral",
+            ],
+          ],
+        },
+        {
+          title: "Facial features",
+          items: [
+            [
+              "Eyes",
+              "Tiny deep-set eyes",
+              "Huge protruding circular eyes",
+              "Narrow horizontal eyes",
+              "Uneven mismatched eyes",
+              "Drooping heavy-lidded eyes",
+              "Wide-set bead-like eyes",
+              "One large eye and one tiny eye",
+              "Angular diamond-shaped eyes",
+              "Bulging eyes with tiny pupils",
+              "Almost closed slit eyes",
+              "Eyes at subtly different heights",
+            ],
+            [
+              "Nose",
+              "Enormous hooked nose",
+              "Tiny button nose",
+              "Long straight blade-like nose",
+              "Broad flattened nose",
+              "Triangular wedge nose",
+              "Crooked off-centre nose",
+              "Bulbous hanging nose",
+              "Almost no bridge; flat graphic shape",
+              "Split or unusually angular nose",
+              "Nose extending dramatically forward",
+            ],
+            [
+              "Mouth",
+              "Very wide grin",
+              "Tiny pursed mouth",
+              "Crooked sideways mouth",
+              "Heavy protruding lips",
+              "Thin horizontal line mouth",
+              "Downturned oversized mouth",
+              "Uneven teeth showing",
+              "Small mouth low on the chin",
+              "Overlapping upper and lower lip shapes",
+              "Asymmetrical open mouth",
+            ],
+            [
+              "Cheeks & skin",
+              "Hollow sunken cheeks",
+              "Inflated round cheeks",
+              "High blade-like cheekbones",
+              "Sagging cheek folds",
+              "Freckled, uneven surface",
+              "Deeply creased leathery surface",
+              "Smooth mask-like planes",
+              "Dimpled, pitted or lumpy surface",
+              "Exaggerated laugh lines",
+              "One swollen cheek",
+            ],
+            [
+              "Ears",
+              "Enormous wing-like ears",
+              "Tiny close-set ears",
+              "Pointed angular ears",
+              "One ear much larger",
+              "Long dangling earlobes",
+              "Square block-like ears",
+              "Ears positioned unusually high",
+              "Partly hidden ears",
+              "No visible ears",
+            ],
+          ],
+        },
+        {
+          title: "Clothing & accessories",
+          items: [
+            [
+              "Clothing style",
+              "Oversized layered streetwear",
+              "Victorian formalwear",
+              "Utilitarian workwear with oversized pockets",
+              "Retro-futurist jumpsuit",
+              "Patchwork folk clothing",
+              "Avant-garde sculptural garments",
+              "Loose flowing robes",
+              "Military-inspired uniform (fictional)",
+              "1960s mod fashion",
+              "Ragged post-apocalyptic layers",
+              "Minimal monochrome tailoring",
+              "Bright theatrical costume",
+              "Traditional-inspired patterned garments",
+              "Puffy quilted outfit",
+              "Asymmetrical deconstructed fashion",
+            ],
+            [
+              "Garment silhouette",
+              "Huge coat swallowing the body",
+              "Cropped jacket and high-waisted trousers",
+              "Long narrow tunic",
+              "Boxy sleeveless top",
+              "Layered oversized hoodie",
+              "Fitted upper body with balloon trousers",
+              "Draped cape-like outer layer",
+              "Asymmetric one-sided garment",
+              "Structured angular shoulders",
+              "Loose coveralls",
+            ],
+            [
+              "Fabric & surface",
+              "Rough woven canvas",
+              "Shiny iridescent synthetic material",
+              "Heavy distressed denim",
+              "Quilted padded fabric",
+              "Translucent layered organza",
+              "Coarse knitted wool",
+              "Cracked leather",
+              "Printed fabric with clashing motifs",
+              "Metallic mesh",
+              "Matte rubber-like material",
+              "Hand-stitched patchwork",
+            ],
+            [
+              "Footwear",
+              "Oversized sculptural boots",
+              "Tiny pointed shoes",
+              "Chunky platform sneakers",
+              "Bare feet with stylized toes",
+              "Long narrow dress shoes",
+              "Wrapped cloth footwear",
+              "Mismatched shoes",
+              "Geometric clogs",
+            ],
+            [
+              "Accessories",
+              "Oversized circular spectacles",
+              "Asymmetric dangling earrings",
+              "Sculptural headpiece",
+              "Layered scarves",
+              "Chunky geometric jewellery",
+              "Utility straps and clips",
+              "Tiny hat on enormous head",
+              "Decorative facial markings",
+              "Mechanical ear attachments",
+              "No accessories",
+            ],
+          ],
+        },
+        {
+          title: "Appearance & colouring",
+          items: [
+            [
+              "Skin tone & undertone",
+              "Very fair skin with cool undertones",
+              "Very fair skin with warm undertones",
+              "Fair skin with neutral undertones",
+              "Light skin with peach or golden undertones",
+              "Light-medium skin with olive undertones",
+              "Medium skin with warm, golden or neutral undertones",
+              "Tan skin with warm or olive undertones",
+              "Light brown skin with golden or neutral undertones",
+              "Medium brown skin with warm, red or neutral undertones",
+              "Deep brown skin with cool, warm or neutral undertones",
+              "Very deep brown skin with rich warm or cool undertones",
+              "Freckled skin with varied pigmentation",
+              "Naturally uneven pigmentation or subtle complexion variation",
+              "Highly stylized, unusually pale or dark complexion",
+            ],
+            [
+              "Skin markings & texture",
+              "Clear skin with subtle natural pores",
+              "Fine freckles across the nose and cheeks",
+              "Scattered freckles across the face and body",
+              "Small moles and beauty marks",
+              "Distinctive birthmark on the face",
+              "Visible birthmark on the neck or body",
+              "Vitiligo patches with irregular edges",
+              "Hyperpigmented or lighter patches of skin",
+              "Acne, blemishes or visible pores",
+              "Fine lines and wrinkles",
+              "Deep wrinkles and pronounced skin folds",
+              "Scars and healed marks",
+              "Rough, weathered or leathery skin",
+              "Unusually smooth, porcelain-like skin",
+              "Cracked, scaled or fantastical skin surface",
+            ],
+            [
+              "Eye colour",
+              "Very dark brown eyes",
+              "Dark brown eyes",
+              "Medium brown eyes",
+              "Light brown eyes",
+              "Amber eyes",
+              "Hazel eyes",
+              "Green eyes",
+              "Blue eyes",
+              "Grey eyes",
+              "Blue-grey eyes",
+              "Green-grey eyes",
+              "Naturally varied or subtly mixed iris colour",
+              "Heterochromia: two different natural eye colours",
+              "Unusually vivid or stylized iris colour",
+            ],
+            [
+              "Iris & pupil details",
+              "Uniform natural iris with a dark limbal ring",
+              "Fine radial iris fibres",
+              "Pronounced rings and layered iris patterns",
+              "Central heterochromia within each iris",
+              "Two distinctly different iris patterns",
+              "Starburst or sectoral colour variation",
+              "Clouded or unusually pale irises",
+              "Very dark irises with barely visible pupils",
+              "Unusually large pupils",
+              "Narrow vertical pupils",
+              "Horizontal or rectangular pupils",
+              "Multiple rings or concentric pupils",
+              "Glowing or fantastical irises",
+            ],
+            [
+              "Hair colour",
+              "Black hair",
+              "Dark brown hair",
+              "Medium brown hair",
+              "Light brown hair",
+              "Dark blonde hair",
+              "Blonde hair",
+              "Light blonde hair",
+              "Auburn hair",
+              "Red hair",
+              "Copper hair",
+              "Grey hair",
+              "White hair",
+              "Silver hair",
+              "Salt-and-pepper hair",
+              "Naturally varied or multi-tonal hair colour",
+              "Dyed pastel, vivid or unconventional hair colour",
+              "Fantastical or iridescent hair colour",
+            ],
+            [
+              "Hair texture",
+              "Pin-straight, fine hair",
+              "Straight, thick hair",
+              "Loose waves",
+              "Defined waves",
+              "Loose curls",
+              "Springy curls",
+              "Tight coils",
+              "Dense kinky-coily hair",
+              "Mixed curl patterns",
+              "Very fine or wispy hair",
+              "Coarse, dense hair",
+              "Frizzy or flyaway texture",
+              "Sculptural, stylized hair texture",
+              "Unusual, fantastical fibre-like texture",
+            ],
+            [
+              "Hair length & volume",
+              "Shaved or completely bald head",
+              "Very close-cropped hair",
+              "Short hair above the ears",
+              "Ear-length hair",
+              "Chin-length hair",
+              "Shoulder-length hair",
+              "Mid-back hair",
+              "Waist-length hair",
+              "Extremely long floor-length hair",
+              "Sparse or thinning hair",
+              "Thick, high-volume hair",
+              "Dense, oversized sculptural volume",
+              "Uneven or asymmetrical length",
+            ],
+            [
+              "Hairstyle & silhouette",
+              "Natural hair worn loose",
+              "Close-cropped fade",
+              "Buzz cut",
+              "Slicked-back hair",
+              "Side-parted hair",
+              "Centre-parted hair",
+              "Textured crop",
+              "Curly afro",
+              "Rounded afro silhouette",
+              "Braids or plaits",
+              "Locs",
+              "Twists",
+              "High bun or topknot",
+              "Ponytail",
+              "Layered or shaggy cut",
+              "Asymmetrical or sculptural cut",
+              "Spiked or gravity-defying hair",
+              "Ornamental or fantastical hair arrangement",
+            ],
+            [
+              "Hairline",
+              "Even, naturally rounded hairline",
+              "Low hairline",
+              "High forehead with a high hairline",
+              "Widow's peak",
+              "Rounded temple hairline",
+              "Receding temples",
+              "M-shaped or receding hairline",
+              "Uneven or asymmetrical hairline",
+              "Soft baby hairs along the hairline",
+              "Sharp, geometric hairline",
+              "Unusual or stylized hairline",
+            ],
+          ],
+        },
+        {
+          title: "Physique & anatomy",
+          items: [
+            [
+              "Height",
+              "Extremely short stature",
+              "Very short stature",
+              "Short stature",
+              "Below-average height",
+              "Average height",
+              "Slightly tall stature",
+              "Tall stature",
+              "Very tall stature",
+              "Towering height with elongated proportions",
+              "Compact, unusually small frame",
+              "Dramatically elongated body",
+              "Height exaggerated for a stylized silhouette",
+            ],
+            [
+              "Build & body mass",
+              "Extremely slender, narrow frame",
+              "Thin, delicate build",
+              "Lean, lightly built physique",
+              "Average, proportionate build",
+              "Stocky, solid build",
+              "Broad and heavyset build",
+              "Large, imposing frame",
+              "Round, soft-bodied build",
+              "Compact and densely built physique",
+              "Long and lanky build",
+              "Massive, exaggeratedly bulky frame",
+              "Angular, sharply underweight silhouette",
+              "Prominent belly with comparatively lean limbs",
+              "Broad, rounded distribution throughout the body",
+              "Heavy build with thick waist and limbs",
+              "Highly stylized rounded, inflated body mass",
+            ],
+            [
+              "Musculature",
+              "Very slight muscle definition",
+              "Lightly toned physique",
+              "Naturally fit, moderate muscle definition",
+              "Athletic, well-developed musculature",
+              "Strong, visibly muscular build",
+              "Heavily muscular physique",
+              "Bodybuilder-like exaggerated muscle mass",
+              "Wiry strength with lean muscle",
+              "Soft physique with little visible definition",
+              "Uneven or asymmetrical muscle development",
+              "Overstated heroic musculature",
+              "Highly stylized, rope-like muscle forms",
+            ],
+            [
+              "Shoulders",
+              "Very narrow, sloping shoulders",
+              "Narrow shoulders",
+              "Average shoulder width",
+              "Broad, proportionate shoulders",
+              "Broad, squared shoulders",
+              "One shoulder noticeably higher",
+              "Massive, sharply sloping shoulders",
+              "Narrow pinched shoulders",
+              "Shoulders wider than the hips",
+              "Extremely broad, exaggerated shoulders",
+            ],
+            [
+              "Chest & bust",
+              "Flat chest",
+              "Small, naturally proportioned chest",
+              "Average chest volume",
+              "Full chest",
+              "Full, rounded bust",
+              "Large bust",
+              "Very large bust",
+              "Broad, barrel-shaped chest",
+              "Deep, prominent chest",
+              "Pronounced pectoral definition",
+              "Asymmetrical chest shape",
+              "Extremely flat, compressed chest",
+              "Exaggeratedly large, stylized bust",
+              "Massive, exaggerated barrel chest",
+            ],
+            [
+              "Waist & abdomen",
+              "Straight, gently defined waist",
+              "Naturally defined waist",
+              "Narrow waist",
+              "Broad waist",
+              "Soft, rounded abdomen",
+              "Flat, defined abdomen",
+              "Prominent rounded belly",
+              "Deeply tapered waist",
+              "Extremely narrow, exaggerated waist",
+              "Barrel-shaped midsection",
+              "Sculpted, sharply segmented abdomen",
+              "Highly exaggerated hourglass taper",
+            ],
+            [
+              "Hips & pelvis",
+              "Narrow hips",
+              "Average, proportionate hips",
+              "Broad hips",
+              "Wide, rounded hips",
+              "Full, prominent hips",
+              "Narrow pelvis with broad shoulders",
+              "Pear-shaped lower-body silhouette",
+              "Pronounced hourglass hip line",
+              "Very wide hips",
+              "Exaggeratedly broad pelvis",
+              "Angular, sharply flared hips",
+              "Asymmetrical hip line",
+            ],
+            [
+              "Proportions",
+              "Balanced, conventional body proportions",
+              "Slightly long torso with proportionate limbs",
+              "Shorter torso with proportionate limbs",
+              "Long-legged proportions",
+              "Short-legged, compact proportions",
+              "Long arms and broad shoulders",
+              "Broad torso with shorter limbs",
+              "Narrow shoulders and wider hips",
+              "Large frame with small head",
+              "Small frame with comparatively large head",
+              "Strongly exaggerated limb-to-torso ratio",
+              "Deliberately distorted, caricatured proportions",
+              "Long torso with short legs",
+              "Short torso with long legs",
+              "Top-heavy with narrow hips",
+              "Hourglass silhouette",
+            ],
+            [
+              "Arms & hands",
+              "Long dangling arms",
+              "Short stubby arms",
+              "Oversized hands with thick fingers",
+              "Thin wiry arms and delicate hands",
+              "One arm noticeably longer",
+              "Massive forearms and tiny hands",
+              "Rounded mitten-like hands",
+              "Angular jointed limbs",
+              "Extra-long fingers",
+              "Broad paddle-like hands",
+            ],
+            [
+              "Legs & feet",
+              "Tiny legs under heavy torso",
+              "Long stilt-like legs",
+              "Bow-legged stance",
+              "Knock-kneed silhouette",
+              "Oversized flat feet",
+              "Tiny pointed feet",
+              "Thick column-like legs",
+              "Reverse-jointed stylized legs",
+              "One leg shorter",
+              "Splayed outward feet",
+            ],
+            [
+              "Anatomical treatment",
+              "Rubber-hose elastic anatomy",
+              "Faceted polygonal anatomy",
+              "Soft inflated forms",
+              "Sculptural anatomical planes",
+              "Visible mechanical joints",
+              "Exaggerated cartoon musculature",
+              "Compressed toy-like proportions",
+              "Loose, melting, surreal anatomy",
+              "Stacked geometric body parts",
+              "Deliberately mismatched proportions",
+            ],
+          ],
+        },
+        {
+          title: "Pose & expression",
+          items: [
+            [
+              "Expression",
+              "Suspicious sideways stare",
+              "Overconfident crooked grin",
+              "Blank unreadable expression",
+              "Exaggerated confused surprise",
+              "World-weary frown",
+              "Manic delighted smile",
+              "Quiet mischievous smirk",
+              "Deeply offended scowl",
+              "Melancholic distant gaze",
+              "One eyebrow raised",
+            ],
+            [
+              "Pose",
+              "Rigid front-facing character sheet pose",
+              "Relaxed slouch with uneven shoulders",
+              "Three-quarter turn with head tilted",
+              "Arms akimbo, chest forward",
+              "Hunched with hands clasped",
+              "Dynamic off-balance stance",
+              "Hands hidden behind back",
+              "One hand dramatically gesturing",
+            ],
+            [
+              "Apparent age",
+              "Childlike proportions",
+              "Teenage lankiness",
+              "Young adult",
+              "Middle-aged features",
+              "Weathered elderly character",
+              "Ageless storybook figure",
+            ],
+          ],
+        },
+        {
+          title: "Presentation",
+          items: [
+            [
+              "Background",
+              "Plain warm off-white studio background",
+              "Flat contrasting colour backdrop",
+              "Minimal graphic shapes behind character",
+              "Rough sketchbook paper",
+              "Dark theatrical gradient",
+              "Simple environmental vignette",
+              "Transparent-background character design",
+            ],
+            [
+              "Framing",
+              "Front-facing full-body character turnaround view",
+              "Three-quarter full-body portrait",
+              "Head-and-shoulders character portrait",
+              "Full-body design with clear silhouette",
+              "Front and side character reference views",
+            ],
+            [
+              "Detail level",
+              "Clean simple shapes, highly readable",
+              "Intricate surface detail and ornament",
+              "Loose exploratory concept sketch",
+              "Polished production-ready character design",
+              "Rough expressive editorial illustration",
+            ],
+          ],
+        },
+      ];
+
+      // Familiar, everyday alternatives balance the more stylized options above.
+      // Randomization chooses the familiar pool and the original pool equally often.
+      const naturalOptions = {
+        "Art style": [
+          "Naturalistic character illustration",
+          "Clean contemporary cartoon illustration",
+          "Simple editorial character drawing",
+          "Classic storybook illustration",
+        ],
+        "Rendering medium": [
+          "Clean digital painting",
+          "Soft pencil and light shading",
+          "Flat colour with subtle texture",
+          "Traditional ink and light wash",
+        ],
+        "Line language": [
+          "Clean, consistent outlines",
+          "Fine natural pencil lines",
+          "Simple unobtrusive contours",
+          "Soft edges with selective outlines",
+        ],
+        "Colour palette": [
+          "Natural, balanced everyday colours",
+          "Soft warm neutrals",
+          "Muted, harmonious colours",
+          "Realistic local colours",
+        ],
+        "Head silhouette": [
+          "Average oval head shape",
+          "Naturally rounded head",
+          "Balanced oval with a gently tapered chin",
+          "Slightly broad, proportionate head",
+        ],
+        "Jaw & chin": [
+          "Moderately defined jawline",
+          "Soft rounded jaw",
+          "Balanced jaw with a gently rounded chin",
+          "Naturally proportioned chin",
+        ],
+        "Forehead & brow": [
+          "Average forehead and relaxed brow",
+          "Gently curved brow line",
+          "Naturally proportioned forehead",
+          "Subtle brow definition",
+        ],
+        "Facial proportions": [
+          "Balanced, conventional facial proportions",
+          "Naturally spaced facial features",
+          "Proportionate features with slight individual variation",
+          "Typical human facial spacing",
+        ],
+        Eyes: [
+          "Average-sized, naturally shaped eyes",
+          "Almond-shaped eyes",
+          "Proportionate eyes with a relaxed gaze",
+          "Slightly hooded natural eyes",
+        ],
+        Nose: [
+          "Average-sized nose with a natural bridge",
+          "Straight, proportionate nose",
+          "Gently rounded nose",
+          "Broad, naturally proportioned nose",
+        ],
+        Mouth: [
+          "Naturally proportioned mouth",
+          "Relaxed lips with a neutral shape",
+          "Moderate smile with even teeth",
+          "Balanced upper and lower lips",
+        ],
+        "Cheeks & skin": [
+          "Natural skin texture and subtle variation",
+          "Moderately full cheeks",
+          "Light freckles or subtle skin detail",
+          "Smooth, realistic cheek contours",
+        ],
+        Ears: [
+          "Average-sized ears",
+          "Naturally proportioned ears",
+          "Ears close to the head",
+          "Slightly prominent but ordinary ears",
+        ],
+        Height: [
+          "Below-average height",
+          "Average height",
+          "Slightly above-average height",
+          "Tall but proportionate height",
+        ],
+        "Build & body mass": [
+          "Slim, naturally proportioned build",
+          "Average build",
+          "Broad, sturdy build",
+          "Soft, gently rounded build",
+          "Fuller lower-body proportions",
+          "Lean overall with natural softness",
+        ],
+        Musculature: [
+          "Light natural muscle definition",
+          "Moderately toned physique",
+          "Everyday untrained physique",
+          "Naturally athletic musculature",
+        ],
+        Shoulders: [
+          "Narrow, naturally sloping shoulders",
+          "Average shoulder width",
+          "Broad but proportionate shoulders",
+          "Naturally balanced shoulder line",
+        ],
+        "Chest & bust": [
+          "Flat chest",
+          "Naturally proportioned chest",
+          "Average chest volume",
+          "Full, naturally proportioned bust",
+          "Broad chest with subtle definition",
+        ],
+        "Waist & abdomen": [
+          "Naturally straight waist",
+          "Gently defined waist",
+          "Soft, natural abdomen",
+          "Moderately defined abdomen",
+        ],
+        "Hips & pelvis": [
+          "Narrow, proportionate hips",
+          "Average hip width",
+          "Broad, naturally proportioned hips",
+          "Fuller, rounded hips",
+        ],
+        Proportions: [
+          "Balanced human proportions",
+          "Slightly long-legged proportions",
+          "Slightly longer torso",
+          "Compact but proportionate frame",
+        ],
+        "Arms & hands": [
+          "Naturally proportioned arms and hands",
+          "Average-length arms and hands",
+          "Relaxed hands with naturally spaced fingers",
+          "Moderately sized hands",
+        ],
+        "Legs & feet": [
+          "Proportionate legs and feet",
+          "Average leg length",
+          "Naturally aligned legs",
+          "Ordinary, practical foot proportions",
+        ],
+        "Anatomical treatment": [
+          "Natural human anatomy",
+          "Lightly stylized but believable anatomy",
+          "Realistic proportions with simplified forms",
+          "Subtle cartoon simplification",
+        ],
+        "Clothing style": [
+          "Casual everyday clothing",
+          "Smart-casual contemporary outfit",
+          "Practical everyday workwear",
+          "Simple seasonal clothing",
+        ],
+        "Garment silhouette": [
+          "Well-fitted, conventional clothing",
+          "Relaxed everyday fit",
+          "Straightforward layered outfit",
+          "Comfortable, proportionate silhouette",
+        ],
+        "Fabric & surface": [
+          "Cotton and denim with natural texture",
+          "Matte woven fabric",
+          "Soft knit and practical materials",
+          "Everyday fabric with subtle wear",
+        ],
+        Footwear: [
+          "Simple everyday trainers",
+          "Practical flat shoes",
+          "Conventional boots",
+          "Casual low-profile shoes",
+        ],
+        Accessories: [
+          "No prominent accessories",
+          "Simple wristwatch",
+          "Small practical bag",
+          "Subtle everyday jewellery",
+        ],
+        Expression: [
+          "Neutral, relaxed expression",
+          "Gentle natural smile",
+          "Thoughtful, attentive expression",
+          "Mildly curious expression",
+        ],
+        Pose: [
+          "Comfortable neutral standing pose",
+          "Relaxed natural stance",
+          "Casual seated pose",
+          "Balanced front-facing pose",
+        ],
+        "Apparent age": [
+          "Adult in their twenties or thirties",
+          "Mature adult",
+          "Middle-aged adult",
+          "Older adult with subtle signs of age",
+        ],
+        Background: [
+          "Plain neutral studio background",
+          "Softly lit simple backdrop",
+          "Subtle light-grey background",
+          "Uncluttered everyday setting",
+        ],
+        Framing: [
+          "Full-body front view",
+          "Three-quarter full-body view",
+          "Waist-up portrait",
+          "Simple head-and-shoulders portrait",
+        ],
+        "Detail level": [
+          "Moderate detail with clear forms",
+          "Clean, readable character design",
+          "Natural surface detail without ornament",
+          "Simple polished concept illustration",
+        ],
+        "Skin tone & undertone": [
+          "Very fair skin",
+          "Fair skin",
+          "Light skin",
+          "Light-medium skin",
+          "Medium skin",
+          "Olive skin",
+          "Tan skin",
+          "Brown skin",
+          "Deep brown skin",
+          "Very deep brown skin",
+        ],
+        "Skin markings & texture": [
+          "Clear skin with natural texture",
+          "A few subtle freckles",
+          "Small moles or beauty marks",
+          "Fine lines and subtle wrinkles",
+          "Visible pores and mild blemishes",
+        ],
+        "Eye colour": [
+          "Dark brown eyes",
+          "Brown eyes",
+          "Light brown eyes",
+          "Hazel eyes",
+          "Green eyes",
+          "Blue eyes",
+          "Grey eyes",
+        ],
+        "Iris & pupil details": [
+          "Natural iris pattern",
+          "Fine radial iris fibres",
+          "Dark limbal ring",
+          "Subtle central colour variation",
+        ],
+        "Hair colour": [
+          "Black hair",
+          "Dark brown hair",
+          "Brown hair",
+          "Light brown hair",
+          "Blonde hair",
+          "Auburn hair",
+          "Red hair",
+          "Grey hair",
+          "White hair",
+        ],
+        "Hair texture": [
+          "Straight hair",
+          "Wavy hair",
+          "Curly hair",
+          "Coily hair",
+          "Fine hair",
+          "Thick hair",
+        ],
+        "Hair length & volume": [
+          "Shaved or bald",
+          "Short hair",
+          "Medium-length hair",
+          "Long hair",
+          "Thick, full hair",
+          "Fine or sparse hair",
+        ],
+        "Hairstyle & silhouette": [
+          "Simple natural hairstyle",
+          "Short practical haircut",
+          "Hair worn loose",
+          "Simple tied-back hair",
+          "Close-cropped hair",
+        ],
+        Hairline: [
+          "Natural even hairline",
+          "Slightly high hairline",
+          "Softly rounded hairline",
+          "Widow's peak",
+        ],
+      };
+
+      // A middle band adds individuality and silhouette variety without relying on
+      // either plain-average defaults or overtly abnormal anatomy.
+      const distinctiveOptions = {
+        "Art style": [
+          "Expressive contemporary character illustration",
+          "Stylized naturalistic cartoon art",
+          "Graphic-novel character design",
+          "Painterly narrative illustration",
+        ],
+        "Rendering medium": [
+          "Ink and textured digital colour",
+          "Gouache with visible brushwork",
+          "Pencil with selective colour accents",
+          "Layered digital paint with tactile texture",
+        ],
+        "Line language": [
+          "Confident varied-weight contours",
+          "Loose contours with clean facial detail",
+          "Selective bold outlines",
+          "Organic, slightly irregular linework",
+        ],
+        "Colour palette": [
+          "Earthy colours with a few saturated accents",
+          "Naturalistic colours with deliberate contrast",
+          "Warm and cool colours in balanced contrast",
+          "Rich muted colours with one bright accent",
+        ],
+        "Head silhouette": [
+          "Oval head with a broad upper face",
+          "Gently angular head with a rounded jaw",
+          "Long oval face with a softly tapered chin",
+          "Broad cheek area and moderately narrow jaw",
+        ],
+        "Jaw & chin": [
+          "Defined jaw with a softly rounded chin",
+          "Broad jaw with gently sloping corners",
+          "Tapered jaw with a modest chin",
+          "Slightly asymmetrical but believable jawline",
+        ],
+        "Forehead & brow": [
+          "Pronounced brow with a gently sloping forehead",
+          "Open forehead and softly defined brows",
+          "Subtle brow asymmetry",
+          "Broad forehead with a natural hairline",
+        ],
+        "Facial proportions": [
+          "Balanced features with a slightly longer mid-face",
+          "Subtle asymmetry and individual feature spacing",
+          "Slightly wide-set features",
+          "A longer face with gently compacted features",
+        ],
+        Eyes: [
+          "Slightly hooded almond-shaped eyes",
+          "Rounded eyes with defined upper lids",
+          "Deep-set eyes with a relaxed shape",
+          "Subtle difference in eye openness",
+        ],
+        Nose: [
+          "Gently curved bridge and rounded tip",
+          "Moderately broad nose with a defined bridge",
+          "Slightly upturned nose",
+          "Prominent but proportionate nose",
+        ],
+        Mouth: [
+          "Full lower lip and defined cupid's bow",
+          "Moderately wide mouth with a soft smile",
+          "Thin upper lip and fuller lower lip",
+          "Subtle asymmetry in the resting mouth",
+        ],
+        "Cheeks & skin": [
+          "Defined cheekbones with natural skin texture",
+          "Soft cheeks with a few freckles",
+          "Slightly hollow cheeks and visible smile lines",
+          "Warmly flushed cheeks and subtle skin variation",
+        ],
+        Ears: [
+          "Slightly prominent ears with rounded edges",
+          "Close-set ears with defined contours",
+          "Moderately large ears",
+          "One ear subtly more visible than the other",
+        ],
+        Height: [
+          "Tall with a long, elegant silhouette",
+          "Short with a compact silhouette",
+          "Moderately tall with long limbs",
+          "Average height with a distinctive presence",
+        ],
+        "Build & body mass": [
+          "Lean, long-limbed build",
+          "Broad-shouldered, sturdy build",
+          "Compact and solid build",
+          "Large-framed but proportionate build",
+          "Lean frame with a naturally fuller lower body",
+        ],
+        Musculature: [
+          "Lean, defined musculature",
+          "Athletic muscle with natural variation",
+          "Strong forearms and shoulders",
+          "Subtle muscle definition with a soft frame",
+        ],
+        Shoulders: [
+          "Broad shoulders with a natural slope",
+          "Narrow shoulders and a longer neck",
+          "Relaxed shoulders with a slight forward curve",
+          "Defined shoulder line with balanced proportions",
+        ],
+        "Chest & bust": [
+          "Broad chest with subtle definition",
+          "Full bust with natural proportions",
+          "Pronounced but proportionate chest",
+          "Subtle chest volume with a defined ribcage",
+        ],
+        "Waist & abdomen": [
+          "Soft midsection with otherwise lean proportions",
+          "Defined waist with a gently rounded abdomen",
+          "Straight torso with subtle taper",
+          "Firm abdomen with natural softness",
+        ],
+        "Hips & pelvis": [
+          "Broad hips and gently rounded contours",
+          "Narrow hips with a strong upper body",
+          "Full, rounded hip line",
+          "Defined pelvis with balanced proportions",
+        ],
+        Proportions: [
+          "Long legs and a relatively short torso",
+          "Long torso with proportionate limbs",
+          "Broad upper body with narrower hips",
+          "Compact proportions with slightly shorter limbs",
+        ],
+        "Arms & hands": [
+          "Long-fingered hands and lean forearms",
+          "Strong forearms with proportionate hands",
+          "Slightly broad palms and short fingers",
+          "Relaxed arms with expressive hands",
+        ],
+        "Legs & feet": [
+          "Long legs with proportionate feet",
+          "Sturdy legs and compact feet",
+          "Slightly bowed natural stance",
+          "Lean calves and broad, practical feet",
+        ],
+        "Anatomical treatment": [
+          "Believable anatomy with selective exaggeration",
+          "Natural proportions with graphic simplification",
+          "Subtle stylization of hands and facial features",
+          "Realistic anatomy with expressive silhouette design",
+        ],
+        "Clothing style": [
+          "Layered casual clothing with a personal touch",
+          "Contemporary streetwear with restrained details",
+          "Practical clothing with distinctive tailoring",
+          "Relaxed vintage-inspired everyday clothing",
+        ],
+        "Garment silhouette": [
+          "Relaxed fit with a defined shoulder line",
+          "Layered outfit with varied garment lengths",
+          "Straight silhouette with one oversized garment",
+          "Tailored upper body with comfortable trousers",
+        ],
+        "Fabric & surface": [
+          "Worn cotton, canvas and soft leather",
+          "Denim mixed with textured knitwear",
+          "Matte fabric with a few glossy details",
+          "Natural fibres with visible seams and folds",
+        ],
+        Footwear: [
+          "Well-worn high-top trainers",
+          "Simple leather boots",
+          "Practical lace-up shoes",
+          "Chunky but believable everyday footwear",
+        ],
+        Accessories: [
+          "Distinctive glasses or understated jewellery",
+          "A practical watch and one personal keepsake",
+          "A patterned scarf or simple neckwear",
+          "One memorable accessory with otherwise restrained styling",
+        ],
+        Expression: [
+          "Calm, observant expression",
+          "A restrained, knowing smile",
+          "Slightly sceptical but relaxed expression",
+          "Focused expression with subtle tension",
+        ],
+        Pose: [
+          "Easy stance with weight on one leg",
+          "Natural three-quarter pose with relaxed hands",
+          "Casual stance with a slight lean",
+          "Confident but unforced standing pose",
+        ],
+        "Apparent age": [
+          "Young adult with a few distinctive features",
+          "Adult with a lived-in, expressive face",
+          "Mature adult with relaxed features",
+          "Older adult with an alert, energetic presence",
+        ],
+        Background: [
+          "Muted coloured studio backdrop",
+          "Simple setting with a few personal objects",
+          "Softly textured warm backdrop",
+          "Minimal environment with a restrained graphic accent",
+        ],
+        Framing: [
+          "Three-quarter full-body character portrait",
+          "Full-body view with a slight turn",
+          "Waist-up portrait showing hands and clothing",
+          "Front view with a subtle three-quarter head turn",
+        ],
+        "Detail level": [
+          "Polished design with selective fine detail",
+          "Readable shapes with textured surface accents",
+          "Moderate detail focused on face and clothing",
+          "Clean concept art with expressive finishing",
+        ],
+        "Skin tone & undertone": [
+          "Fair skin with rosy undertones",
+          "Light skin with golden undertones",
+          "Olive skin with neutral undertones",
+          "Medium brown skin with warm undertones",
+          "Deep brown skin with cool undertones",
+          "Freckled complexion with varied pigmentation",
+        ],
+        "Skin markings & texture": [
+          "Freckles concentrated across the cheeks and nose",
+          "Scattered freckles and small moles",
+          "Distinctive but subtle birthmark",
+          "Vitiligo with naturally irregular patches",
+          "Visible fine lines and expressive skin texture",
+          "Weathered skin with healed scars",
+        ],
+        "Eye colour": [
+          "Amber eyes",
+          "Blue-grey eyes",
+          "Green-grey eyes",
+          "Light hazel eyes",
+          "Naturally mixed iris tones",
+          "Subtle central heterochromia",
+        ],
+        "Iris & pupil details": [
+          "Pronounced radial iris pattern",
+          "Layered iris with a dark outer ring",
+          "Sectoral colour variation",
+          "Distinctive central heterochromia",
+          "Unusually large pupils",
+        ],
+        "Hair colour": [
+          "Dark auburn hair",
+          "Copper-red hair",
+          "Ash blonde hair",
+          "Golden blonde hair",
+          "Chestnut brown hair",
+          "Salt-and-pepper hair",
+          "Silver-grey hair",
+          "Naturally multi-tonal hair",
+        ],
+        "Hair texture": [
+          "Loose defined curls",
+          "Dense springy coils",
+          "Mixed curl patterns",
+          "Thick waves with natural movement",
+          "Fine, wispy texture",
+          "Dense, coarse texture",
+        ],
+        "Hair length & volume": [
+          "Chin-length hair with volume",
+          "Shoulder-length hair",
+          "Long, flowing hair",
+          "Very thick, high-volume hair",
+          "Uneven layered length",
+          "Close-cropped hair with visible texture",
+        ],
+        "Hairstyle & silhouette": [
+          "Textured crop with a distinct silhouette",
+          "Rounded natural afro",
+          "Braids or twists arranged close to the head",
+          "Locs with varied lengths",
+          "Layered shaggy hairstyle",
+          "Asymmetrical cut",
+        ],
+        Hairline: [
+          "Soft baby hairs framing the forehead",
+          "Distinctive widow's peak",
+          "Slightly asymmetrical hairline",
+          "Defined temple shape",
+        ],
+      };
+
+      function optionsForField(name, expressiveOptions) {
+        const familiar = naturalOptions[name] || [];
+        const distinctive = distinctiveOptions[name] || [];
+        return [
+          ...familiar.map((v) => ({ value: v, label: `Everyday — ${v}` })),
+          ...distinctive.map((v) => ({
+            value: v,
+            label: `Distinctive — ${v}`,
+          })),
+          ...expressiveOptions.map((v) => ({
+            value: v,
+            label: `Expressive — ${v}`,
+          })),
+        ];
+      }
+      function pickForField(name, expressiveOptions) {
+        const pools = [
+          naturalOptions[name] || [],
+          distinctiveOptions[name] || [],
+          expressiveOptions,
+        ];
+        // Equal probability across the everyday, distinctive and expressive bands.
+        const available = pools.filter((pool) => pool.length);
+        return pick(pick(available));
+      }
+
+      const state = {};
+      const lockedSections = new Set();
+      const lockedFields = new Set();
+      const sectionRoot = document.getElementById("sections");
+      function slug(s) {
+        return s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      }
+      function optionsFor(items) {
+        return ["— Any / random —", ...items];
+      }
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+      function makeSections() {
+        data.forEach((group, gi) => {
+          const box = document.createElement("section");
+          const h = document.createElement("h2");
+          const heading = document.createElement("span");
+          heading.textContent = group.title;
+          heading.style.cssText =
+            "font-size:15px;color:var(--text);font-weight:650";
+          const tools = document.createElement("span");
+          tools.style.cssText = "display:flex;align-items:center;gap:8px";
+          const lock = document.createElement("label");
+          lock.className = "lock-control section-lock";
+          lock.title = `Lock ${group.title} against randomization`;
+          const lockInput = document.createElement("input");
+          lockInput.type = "checkbox";
+          lockInput.id = `lock-section-${gi}`;
+          lockInput.name = lockInput.id;
+          lockInput.dataset.persistId = lockInput.id;
+          lockInput.setAttribute("aria-label", `Lock ${group.title}`);
+          const lockText = document.createElement("span");
+          lockText.textContent = "🔓 Lock";
+          const syncSectionLock = () =>
+            setSectionLock(gi, box, lockInput, lockText, group.title);
+          setTimeout(syncSectionLock, 100);
+          lockInput.addEventListener("change", syncSectionLock);
+          lock.append(lockInput, lockText);
+          tools.append(lock);
+          h.append(heading, tools);
+          box.appendChild(h);
+          group.items.forEach(([name, ...opts], fi) => {
+            const key = `${gi}-${fi}`;
+            state[key] = "";
+            const wrap = document.createElement("div");
+            wrap.className = "field";
+            const left = document.createElement("div");
+            const lab = document.createElement("label");
+            lab.textContent = name;
+            lab.htmlFor = key;
+            const sel = document.createElement("select");
+            sel.id = key;
+            sel.dataset.key = key;
+            const any = document.createElement("option");
+            any.value = "";
+            any.textContent = "— Any / random —";
+            sel.appendChild(any);
+            optionsForField(name, opts).forEach((choice) => {
+              const o = document.createElement("option");
+              o.value = choice.value;
+              o.textContent = choice.label;
+              sel.appendChild(o);
+            });
+            sel.addEventListener("change", () => {
+              state[key] = sel.value;
+              updatePrompt();
+            });
+            left.append(lab, sel);
+            const roll = document.createElement("button");
+            roll.type = "button";
+            roll.textContent = "↻";
+            roll.title = `Randomize ${name}`;
+            roll.setAttribute("aria-label", `Randomize ${name}`);
+            roll.addEventListener("click", () => {
+              if (lockedSections.has(gi) || lockedFields.has(key)) return;
+              sel.value = pickForField(name, opts);
+              state[key] = sel.value;
+              updatePrompt();
+            });
+            roll.dataset.section = gi;
+            const fieldLock = document.createElement("label");
+            fieldLock.className = "lock-control field-lock";
+            fieldLock.title = `Lock ${name}`;
+            const fieldLockInput = document.createElement("input");
+            fieldLockInput.type = "checkbox";
+            fieldLockInput.id = `lock-field-${key}`;
+            fieldLockInput.name = fieldLockInput.id;
+            fieldLockInput.dataset.persistId = fieldLockInput.id;
+            fieldLockInput.setAttribute("aria-label", `Lock ${name}`);
+            const fieldLockText = document.createElement("span");
+            fieldLockText.textContent = "🔓";
+            const syncFieldLock = () => {
+              const locked = fieldLockInput.checked;
+              if (locked) lockedFields.add(key);
+              else lockedFields.delete(key);
+              fieldLockText.textContent = locked ? "🔒" : "🔓";
+              fieldLock.title = locked ? `Unlock ${name}` : `Lock ${name}`;
+              fieldLockInput.setAttribute(
+                "aria-label",
+                locked ? `Unlock ${name}` : `Lock ${name}`,
+              );
+              roll.disabled = locked || lockedSections.has(gi);
+            };
+            setTimeout(syncFieldLock, 100);
+            fieldLockInput.addEventListener("change", syncFieldLock);
+            fieldLock.append(fieldLockInput, fieldLockText);
+            wrap.append(left, roll, fieldLock);
+            box.appendChild(wrap);
+          });
+          sectionRoot.appendChild(box);
+        });
+      }
+      function setSectionLock(gi, box, checkbox, text, title) {
+        const locked = checkbox.checked;
+        if (locked) lockedSections.add(gi);
+        else lockedSections.delete(gi);
+        box.classList.toggle("locked", locked);
+        text.textContent = locked ? "🔒 Locked" : "🔓 Lock";
+        checkbox.setAttribute(
+          "aria-label",
+          `${locked ? "Unlock" : "Lock"} ${title}`,
+        );
+        checkbox.parentElement.title = locked
+          ? "Unlock this section to include it in randomization"
+          : "Lock this section against randomization";
+        box
+          .querySelectorAll('button[aria-label^="Randomize "]')
+          .forEach((b) => {
+            const key = b.parentElement.querySelector("select").dataset.key;
+            b.disabled = locked || lockedFields.has(key);
+          });
+      }
+      function randomize(filter = null) {
+        data.forEach((group, gi) =>
+          group.items.forEach(([name, ...opts], fi) => {
+            const key = `${gi}-${fi}`;
+            if (
+              lockedSections.has(gi) ||
+              lockedFields.has(key) ||
+              (filter && !filter.has(gi))
+            )
+              return;
+            const sel = document.getElementById(key);
+            sel.value = pickForField(name, opts);
+            state[key] = sel.value;
+          }),
+        );
+        updatePrompt();
+      }
+      function reset() {
+        Object.keys(state).forEach((k) => {
+          state[k] = "";
+          document.getElementById(k).value = "";
+        });
+        updatePrompt();
+      }
+      function selected(groupIndex) {
+        return data[groupIndex].items
+          .map(([name, ...opts], fi) => ({
+            name,
+            value: state[`${groupIndex}-${fi}`],
+          }))
+          .filter((x) => x.value);
+      }
+      function sentence(items) {
+        return items
+          .map((x) => `${x.name.toLowerCase()}: ${x.value}`)
+          .join("; ");
+      }
+      function updatePrompt() {
+        const groups = data
+          .map((g, i) => ({ title: g.title, items: selected(i) }))
+          .filter((g) => g.items.length);
+        let p =
+          "Generate an image of a humanoid visual design with a coherent, intentional appearance. Draw from the full spectrum of looks: familiar everyday features, individual variation, distinctive traits, and stylized or exaggerated forms. Do not make unusual features the default; let the selected visual attributes determine how ordinary or unusual the result looks. Treat every selected dimension independently and preserve the full range of possible combinations.\n\n";
+        groups.forEach((g) => {
+          p += g.title + ": " + sentence(g.items) + ".\n";
+        });
+        if (document.getElementById("includeNegative").checked) {
+          p +=
+            "\nAvoid making every image conventionally average, but also avoid treating unusual proportions or features as inherently more interesting. Preserve the selected combination of familiar, individual and unusual visual traits. Do not add exaggerations that were not requested, and do not normalize, omit or smooth away distinctive selected features.";
+        }
+        if (document.getElementById("includeCamera").checked) {
+          p +=
+            "\nRender the selected design clearly, with a readable silhouette, visible anatomy and clothing, coherent lighting, and a composition suitable for a professional character-design reference.";
+        }
+        document.getElementById("prompt").value = p.trim();
+      }
+      makeSections();
+      document.getElementById("randomAll").onclick = () => randomize();
+      document.getElementById("randomCore").onclick = () =>
+        randomize(new Set([0, 1, 2, 3, 4, 5, 6]));
+      document.getElementById("reset").onclick = reset;
+      document.getElementById("clear").onclick = () => {
+        document.getElementById("prompt").value = "";
+      };
+      document.getElementById("includeNegative").onchange = updatePrompt;
+      document.getElementById("includeCamera").onchange = updatePrompt;
+      document.getElementById("copy").onclick = async () => {
+        const p = document.getElementById("prompt");
+        try {
+          await navigator.clipboard.writeText(p.value);
+          document.getElementById("status").textContent =
+            "Prompt copied to clipboard.";
+        } catch (e) {
+          p.select();
+          document.execCommand("copy");
+          document.getElementById("status").textContent = "Prompt copied.";
+        }
+      };
+      updatePrompt();
+    </script>
+  </body>
+</html>
