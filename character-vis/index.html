@@ -1675,8 +1675,7 @@
             roll.addEventListener("click", () => {
               if (lockedSections.has(gi) || lockedFields.has(key)) return;
               sel.value = pickForField(name, opts);
-              state[key] = sel.value;
-              updatePrompt();
+              dispatchFieldEvents(sel);
             });
             roll.dataset.section = gi;
             const fieldLock = document.createElement("label");
@@ -1731,6 +1730,10 @@
             b.disabled = locked || lockedFields.has(key);
           });
       }
+      function dispatchFieldEvents(field) {
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+      }
       function randomize(filter = null) {
         data.forEach((group, gi) =>
           group.items.forEach(([name, ...opts], fi) => {
@@ -1743,10 +1746,9 @@
               return;
             const sel = document.getElementById(key);
             sel.value = pickForField(name, opts);
-            state[key] = sel.value;
+            dispatchFieldEvents(sel);
           }),
         );
-        updatePrompt();
       }
       function reset() {
         Object.keys(state).forEach((k) => {
