@@ -1,3 +1,5 @@
+title: Oh My Prompts
+
 plugins:
   - jekyll-titles-from-headings
 
