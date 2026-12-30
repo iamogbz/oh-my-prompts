@@ -1,1 +1,3 @@
-# oh-my-prompts
+# Oh My Prompts
+
+LLM prompt based tools
