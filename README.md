@@ -6,7 +6,7 @@ LLM prompt based tools
 
 - Character visualisation: [here](./character-vis)
 
-## Attribution
+### Attribution
 
 - <a href="https://www.flaticon.com/free-icon/ai-technology_16921613" title="ai technology icon">LLM Prompt icon by fach</a>
 - <a href="https://www.flaticon.com/free-icons/character-design" title="character design icon">Character design icon by ultimatearm</a>
